@@ -380,7 +380,7 @@ public class MainActivity extends Activity {
     private void updateDisplay(int targetCursor) {
         if (expression.length() == 0) {
             etExpression.setText("");
-            etExpression.setTextSize(TypedValue.COMPLEX_UNIT_SP, 64);
+            etExpression.setTextSize(TypedValue.COMPLEX_UNIT_SP, 76);
             etExpression.setSelection(0);
             tvPreview.setText("");
             return;
@@ -388,7 +388,7 @@ public class MainActivity extends Activity {
 
         String text = expression.toString();
         int len = text.length();
-        float size = len <= 8 ? 64 : len <= 11 ? 52 : len <= 15 ? 42 : len <= 19 ? 34 : 28;
+        float size = len <= 7 ? 76 : len <= 10 ? 60 : len <= 14 ? 46 : len <= 18 ? 36 : 28;
         etExpression.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
         etExpression.setText(text);
         int clamped = Math.max(0, Math.min(text.length(), targetCursor));

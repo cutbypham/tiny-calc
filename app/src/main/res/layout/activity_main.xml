@@ -61,7 +61,7 @@
         android:id="@+id/history_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="0.72"
+        android:layout_weight="0.48"
         android:fillViewport="true"
         android:overScrollMode="ifContentScrolls"
         android:scrollbars="none">
@@ -88,7 +88,7 @@
     <EditText
         android:id="@+id/et_expression"
         android:layout_width="match_parent"
-        android:layout_height="92dp"
+        android:layout_height="116dp"
         android:background="@null"
         android:gravity="end|bottom"
         android:paddingTop="8dp"
@@ -100,7 +100,7 @@
         android:textColorHint="@color/oled_white"
         android:text=""
         android:textColor="@color/oled_white"
-        android:textSize="64sp"
+        android:textSize="76sp"
         android:textCursorDrawable="@drawable/cursor_white"
         android:fontFamily="sans-serif"
         android:fontFeatureSettings="tnum"
@@ -116,7 +116,7 @@
     <TextView
         android:id="@+id/tv_preview"
         android:layout_width="match_parent"
-        android:layout_height="42dp"
+        android:layout_height="52dp"
         android:gravity="end|center_vertical"
         android:singleLine="true"
         android:ellipsize="start"
@@ -125,7 +125,7 @@
         android:paddingBottom="6dp"
         android:text=""
         android:textColor="@color/oled_dim"
-        android:textSize="28sp"
+        android:textSize="36sp"
         android:fontFamily="sans-serif"
         android:fontFeatureSettings="tnum" />
 
