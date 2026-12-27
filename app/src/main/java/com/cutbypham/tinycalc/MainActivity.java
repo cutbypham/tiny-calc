@@ -369,6 +369,7 @@ public class MainActivity extends Activity {
             expression.setLength(0);
             expression.append(formatted);
             justEvaluated = true;
+            applyDisplaySize(formatted);
             etExpression.setText(formatted);
             etExpression.setSelection(formatted.length());
             tvPreview.setText("");
@@ -387,9 +388,7 @@ public class MainActivity extends Activity {
         }
 
         String text = expression.toString();
-        int len = text.length();
-        float size = len <= 7 ? 76 : len <= 10 ? 60 : len <= 14 ? 46 : len <= 18 ? 36 : 28;
-        etExpression.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
+        applyDisplaySize(text);
         etExpression.setText(text);
         int clamped = Math.max(0, Math.min(text.length(), targetCursor));
         etExpression.setSelection(clamped);
@@ -473,6 +472,12 @@ public class MainActivity extends Activity {
             sb.append(')');
         }
         return sb.toString();
+    }
+
+    private void applyDisplaySize(String text) {
+        int len = text.length();
+        float size = len <= 7 ? 76 : len <= 10 ? 60 : len <= 14 ? 46 : len <= 18 ? 36 : 28;
+        etExpression.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
     }
 
     private void copyToClipboard(String text) {
