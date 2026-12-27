@@ -125,9 +125,10 @@ public class MainActivity extends Activity {
             appendPercent();
         });
 
-        findViewById(R.id.btn_neg).setOnClickListener(v -> {
+        findViewById(R.id.btn_0).setOnLongClickListener(v -> {
             haptic(v);
             toggleSign();
+            return true;
         });
 
         findViewById(R.id.btn_c).setOnClickListener(v -> {

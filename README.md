@@ -10,7 +10,7 @@ A tiny, zero-dependency, pure black-and-white OLED calculator for Android with p
 - Tap the expression or live preview to copy it straight to the clipboard
 - Live result preview as you type
 - Accurate decimal arithmetic (`BigDecimal` — no floating-point `0.1 + 0.2` glitches)
-- Basic operations only: `+`, `−`, `×`, `÷`, `%`, `+/−`, backspace, `AC`
+- Basic operations only: `+`, `−`, `×`, `÷`, `%`, backspace, `AC` (long-press `0` to toggle `+/−`)
 - Zero external libraries, instant startup
 - Quiet update check via GitHub Releases (checks at most every 12 hours; shows `UPDATE vX.Y.Z` link only when a newer release exists)
 
