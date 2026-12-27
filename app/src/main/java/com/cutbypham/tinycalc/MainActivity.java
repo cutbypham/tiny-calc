@@ -380,7 +380,7 @@ public class MainActivity extends Activity {
     private void updateDisplay(int targetCursor) {
         if (expression.length() == 0) {
             etExpression.setText("");
-            etExpression.setTextSize(TypedValue.COMPLEX_UNIT_SP, 48);
+            etExpression.setTextSize(TypedValue.COMPLEX_UNIT_SP, 64);
             etExpression.setSelection(0);
             tvPreview.setText("");
             return;
@@ -388,7 +388,7 @@ public class MainActivity extends Activity {
 
         String text = expression.toString();
         int len = text.length();
-        float size = len <= 10 ? 48 : len <= 14 ? 38 : len <= 18 ? 32 : 28;
+        float size = len <= 8 ? 64 : len <= 11 ? 52 : len <= 15 ? 42 : len <= 19 ? 34 : 28;
         etExpression.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
         etExpression.setText(text);
         int clamped = Math.max(0, Math.min(text.length(), targetCursor));
@@ -422,7 +422,7 @@ public class MainActivity extends Activity {
             row.setPadding(dp(4), dp(6), dp(4), dp(6));
             row.setText(entry.expression + " = " + entry.result);
             row.setTextColor(getColor(R.color.oled_dim));
-            row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+            row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
             row.setFontFeatureSettings("tnum");
             row.setClickable(true);
             row.setSoundEffectsEnabled(false);
