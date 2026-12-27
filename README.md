@@ -2,6 +2,10 @@
 
 A tiny, zero-dependency, pure black-and-white OLED calculator for Android with persistent calculation history.
 
+<p align="center">
+  <img src="docs/screenshot.png" width="240" alt="tiny-calc app screenshot" />
+</p>
+
 ## Features
 
 - Pure `#000000` OLED black and `#FFFFFF` white UI
