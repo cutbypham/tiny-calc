@@ -34,7 +34,7 @@ public class MainActivity extends Activity {
     private ScrollView historyScroll;
     private EditText etExpression;
     private TextView tvPreview;
-    private TextView btnClearHistory;
+    private TextView btnCopy;
 
     private final StringBuilder expression = new StringBuilder();
     private boolean justEvaluated = false;
@@ -53,7 +53,7 @@ public class MainActivity extends Activity {
         historyScroll = findViewById(R.id.history_scroll);
         etExpression = findViewById(R.id.et_expression);
         tvPreview = findViewById(R.id.tv_preview);
-        btnClearHistory = findViewById(R.id.btn_clear_history);
+        btnCopy = findViewById(R.id.btn_copy);
 
         // Never pop up the system keyboard when tapping inside the expression to move the cursor
         etExpression.setShowSoftInputOnFocus(false);
@@ -137,6 +137,17 @@ public class MainActivity extends Activity {
             justEvaluated = false;
             updateDisplay(0);
         });
+        findViewById(R.id.btn_c).setOnLongClickListener(v -> {
+            if (!history.isEmpty()) {
+                haptic(v);
+                history.clear();
+                historyStore.clear();
+                renderHistory();
+                Toast.makeText(this, "History cleared", Toast.LENGTH_SHORT).show();
+                return true;
+            }
+            return false;
+        });
 
         findViewById(R.id.btn_del).setOnClickListener(v -> {
             haptic(v);
@@ -148,11 +159,15 @@ public class MainActivity extends Activity {
             evaluateFinal();
         });
 
-        btnClearHistory.setOnClickListener(v -> {
-            haptic(v);
-            history.clear();
-            historyStore.clear();
-            renderHistory();
+        btnCopy.setOnClickListener(v -> {
+            String preview = tvPreview.getText().toString();
+            String value = (!preview.isEmpty() && !preview.equals(getString(R.string.error_text)))
+                    ? preview
+                    : expression.toString();
+            if (!value.isEmpty()) {
+                haptic(v);
+                copyToClipboard(value);
+            }
         });
 
         // Tapping inside the expression enters edit mode at the tapped position
@@ -396,7 +411,6 @@ public class MainActivity extends Activity {
 
     private void renderHistory() {
         historyContainer.removeAllViews();
-        btnClearHistory.setVisibility(history.isEmpty() ? View.INVISIBLE : View.VISIBLE);
 
         for (final HistoryStore.Entry entry : history) {
             TextView row = new TextView(this);
