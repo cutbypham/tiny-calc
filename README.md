@@ -11,7 +11,12 @@ A tiny, zero-dependency, pure black-and-white OLED calculator for Android with p
 - Live result preview as you type
 - Accurate decimal arithmetic (`BigDecimal` — no floating-point `0.1 + 0.2` glitches)
 - Basic operations only: `+`, `−`, `×`, `÷`, `%`, `( )`, backspace, clear
-- Zero external libraries, zero permissions, instant startup
+- Zero external libraries, instant startup
+- Quiet update check via GitHub Releases (checks at most every 12 hours; shows `UPDATE vX.Y.Z` link only when a newer release exists)
+
+## Releases
+
+Push a version tag (e.g. `v1.0.1`) to trigger the GitHub Action that builds and attaches the release APK automatically.
 
 ## Build
 

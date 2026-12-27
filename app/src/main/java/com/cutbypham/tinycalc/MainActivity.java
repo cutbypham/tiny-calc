@@ -66,6 +66,7 @@ public class MainActivity extends Activity {
         bindButtons();
         renderHistory();
         updateDisplay();
+        UpdateChecker.check(this, findViewById(R.id.btn_update));
     }
 
     private void applySystemBarPadding() {
