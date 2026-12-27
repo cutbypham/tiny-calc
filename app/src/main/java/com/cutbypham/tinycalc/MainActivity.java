@@ -125,9 +125,9 @@ public class MainActivity extends Activity {
             appendPercent();
         });
 
-        findViewById(R.id.btn_paren).setOnClickListener(v -> {
+        findViewById(R.id.btn_neg).setOnClickListener(v -> {
             haptic(v);
-            appendParen();
+            toggleSign();
         });
 
         findViewById(R.id.btn_c).setOnClickListener(v -> {
@@ -273,28 +273,51 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void appendParen() {
-        if (justEvaluated && getCursor() == expression.length()) {
-            expression.setLength(0);
-        }
+    private void toggleSign() {
         justEvaluated = false;
         int cursor = getCursor();
-        int open = 0;
-        for (int i = 0; i < cursor; i++) {
-            char c = expression.charAt(i);
-            if (c == '(') open++;
-            else if (c == ')') open--;
+        if (expression.length() == 0) {
+            expression.append('−');
+            updateDisplay(1);
+            return;
         }
-        char prev = cursor > 0 ? expression.charAt(cursor - 1) : '\0';
-        char paren;
-        if (cursor == 0 || isOperator(prev) || prev == '(') {
-            paren = '(';
-        } else if (open > 0 && (Character.isDigit(prev) || prev == ')' || prev == '%')) {
-            paren = ')';
-        } else {
-            paren = '(';
+
+        // Find start of the number segment at or before the cursor
+        int start = cursor;
+        while (start > 0) {
+            char c = expression.charAt(start - 1);
+            if (Character.isDigit(c) || c == '.') {
+                start--;
+            } else {
+                break;
+            }
         }
-        expression.insert(cursor, paren);
+
+        // If preceded by a unary minus, remove it
+        if (start > 0 && expression.charAt(start - 1) == '−') {
+            boolean isUnary = (start - 1 == 0)
+                    || isOperator(expression.charAt(start - 2))
+                    || expression.charAt(start - 2) == '(';
+            if (isUnary) {
+                expression.deleteCharAt(start - 1);
+                updateDisplay(Math.max(0, cursor - 1));
+                return;
+            }
+            // Binary minus (e.g. 10−5): wrap/replace with +−? Easier: convert to +
+            expression.setCharAt(start - 1, '+');
+            updateDisplay(cursor);
+            return;
+        }
+
+        // If preceded by +, flip to −
+        if (start > 0 && expression.charAt(start - 1) == '+') {
+            expression.setCharAt(start - 1, '−');
+            updateDisplay(cursor);
+            return;
+        }
+
+        // Otherwise insert unary − before the current number segment
+        expression.insert(start, '−');
         updateDisplay(cursor + 1);
     }
 
