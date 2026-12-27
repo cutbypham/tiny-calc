@@ -12,7 +12,7 @@ import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
-import android.widget.HorizontalScrollView;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -24,6 +24,7 @@ import java.util.List;
 public class MainActivity extends Activity {
 
     private static final String STATE_EXPR = "expr";
+    private static final String STATE_CURSOR = "cursor";
     private static final String STATE_JUST_EVALUATED = "just_eval";
 
     private HistoryStore historyStore;
@@ -31,8 +32,7 @@ public class MainActivity extends Activity {
 
     private LinearLayout historyContainer;
     private ScrollView historyScroll;
-    private HorizontalScrollView expressionScroll;
-    private TextView tvExpression;
+    private EditText etExpression;
     private TextView tvPreview;
     private TextView btnClearHistory;
 
@@ -51,21 +51,25 @@ public class MainActivity extends Activity {
 
         historyContainer = findViewById(R.id.history_container);
         historyScroll = findViewById(R.id.history_scroll);
-        expressionScroll = findViewById(R.id.expression_scroll);
-        tvExpression = findViewById(R.id.tv_expression);
+        etExpression = findViewById(R.id.et_expression);
         tvPreview = findViewById(R.id.tv_preview);
         btnClearHistory = findViewById(R.id.btn_clear_history);
 
+        // Never pop up the system keyboard when tapping inside the expression to move the cursor
+        etExpression.setShowSoftInputOnFocus(false);
+
+        int initialCursor = 0;
         if (savedInstanceState != null) {
             String saved = savedInstanceState.getString(STATE_EXPR, "");
             expression.setLength(0);
             expression.append(saved);
+            initialCursor = Math.max(0, Math.min(saved.length(), savedInstanceState.getInt(STATE_CURSOR, saved.length())));
             justEvaluated = savedInstanceState.getBoolean(STATE_JUST_EVALUATED, false);
         }
 
         bindButtons();
         renderHistory();
-        updateDisplay();
+        updateDisplay(initialCursor);
         UpdateChecker.check(this, findViewById(R.id.btn_update));
     }
 
@@ -77,8 +81,8 @@ public class MainActivity extends Activity {
             root.setOnApplyWindowInsetsListener((v, insets) -> {
                 int top = insets.getInsets(WindowInsets.Type.systemBars()).top;
                 int bottom = insets.getInsets(WindowInsets.Type.systemBars()).bottom;
-                int padH = dp(10);
-                v.setPadding(padH, top + dp(8), padH, bottom + dp(10));
+                int padH = dp(6);
+                v.setPadding(padH, top + dp(6), padH, bottom + dp(8));
                 return insets;
             });
         }
@@ -88,6 +92,7 @@ public class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putString(STATE_EXPR, expression.toString());
+        outState.putInt(STATE_CURSOR, getCursor());
         outState.putBoolean(STATE_JUST_EVALUATED, justEvaluated);
     }
 
@@ -129,18 +134,12 @@ public class MainActivity extends Activity {
             haptic(v);
             expression.setLength(0);
             justEvaluated = false;
-            updateDisplay();
+            updateDisplay(0);
         });
 
         findViewById(R.id.btn_del).setOnClickListener(v -> {
             haptic(v);
-            if (justEvaluated) {
-                expression.setLength(0);
-                justEvaluated = false;
-            } else if (expression.length() > 0) {
-                expression.deleteCharAt(expression.length() - 1);
-            }
-            updateDisplay();
+            deleteAtCursor();
         });
 
         findViewById(R.id.btn_eq).setOnClickListener(v -> {
@@ -155,17 +154,12 @@ public class MainActivity extends Activity {
             renderHistory();
         });
 
-        // One-tap copy for the active display (result or expression) and live preview
-        tvExpression.setOnClickListener(v -> {
-            String text = tvExpression.getText().toString();
-            if (!text.isEmpty() && !text.equals("0")) {
-                haptic(v);
-                copyToClipboard(text);
-            }
-        });
-        tvExpression.setLongClickable(true);
-        tvExpression.setOnLongClickListener(v -> {
-            String text = tvExpression.getText().toString();
+        // Tapping inside the expression enters edit mode at the tapped position
+        etExpression.setOnClickListener(v -> justEvaluated = false);
+
+        // Long-press the expression or tap the live preview to copy straight to clipboard
+        etExpression.setOnLongClickListener(v -> {
+            String text = expression.toString();
             if (!text.isEmpty()) {
                 haptic(v);
                 copyToClipboard(text);
@@ -190,91 +184,133 @@ public class MainActivity extends Activity {
         });
     }
 
+    private int getCursor() {
+        int sel = etExpression.getSelectionStart();
+        if (sel < 0) return expression.length();
+        return Math.min(sel, expression.length());
+    }
+
     private void appendDigit(String digit) {
-        if (justEvaluated) {
+        if (justEvaluated && getCursor() == expression.length()) {
             expression.setLength(0);
             justEvaluated = false;
+        } else {
+            justEvaluated = false;
         }
-        expression.append(digit);
-        updateDisplay();
+        int cursor = getCursor();
+        expression.insert(cursor, digit);
+        updateDisplay(cursor + digit.length());
     }
 
     private void appendDot() {
-        if (justEvaluated) {
+        if (justEvaluated && getCursor() == expression.length()) {
             expression.setLength(0);
-            justEvaluated = false;
         }
-        // Prevent multiple dots inside the same number segment
-        for (int i = expression.length() - 1; i >= 0; i--) {
+        justEvaluated = false;
+        int cursor = getCursor();
+
+        // Prevent multiple dots inside the same number segment around the cursor
+        for (int i = cursor - 1; i >= 0; i--) {
             char c = expression.charAt(i);
             if (c == '.') return;
             if (isOperator(c) || c == '(' || c == ')' || c == '%') break;
         }
-        if (expression.length() == 0 || isOperator(lastChar()) || lastChar() == '(') {
-            expression.append('0');
+        for (int i = cursor; i < expression.length(); i++) {
+            char c = expression.charAt(i);
+            if (c == '.') return;
+            if (isOperator(c) || c == '(' || c == ')' || c == '%') break;
         }
-        expression.append('.');
-        updateDisplay();
+
+        boolean needsZero = (cursor == 0 || isOperator(expression.charAt(cursor - 1)) || expression.charAt(cursor - 1) == '(');
+        String insert = needsZero ? "0." : ".";
+        expression.insert(cursor, insert);
+        updateDisplay(cursor + insert.length());
     }
 
     private void appendOperator(String op) {
         justEvaluated = false;
-        if (expression.length() == 0) {
-            if ("−".equals(op)) {
-                expression.append(op);
-                updateDisplay();
+        int cursor = getCursor();
+        if (cursor == 0) {
+            if ("−".equals(op) && (expression.length() == 0 || expression.charAt(0) != '−')) {
+                expression.insert(0, op);
+                updateDisplay(1);
             }
             return;
         }
-        char last = lastChar();
-        if (isOperator(last)) {
-            if ("−".equals(op) && (last == '×' || last == '÷')) {
-                expression.append(op);
+        char prev = expression.charAt(cursor - 1);
+        if (isOperator(prev)) {
+            if ("−".equals(op) && (prev == '×' || prev == '÷')) {
+                expression.insert(cursor, op);
+                updateDisplay(cursor + 1);
             } else {
-                expression.setCharAt(expression.length() - 1, op.charAt(0));
+                expression.setCharAt(cursor - 1, op.charAt(0));
+                updateDisplay(cursor);
             }
-        } else if (last == '(' && !"−".equals(op)) {
+        } else if (prev == '(' && !"−".equals(op)) {
             return;
-        } else if (last == '.') {
-            expression.deleteCharAt(expression.length() - 1);
-            if (expression.length() > 0) {
-                expression.append(op);
+        } else if (prev == '.') {
+            expression.deleteCharAt(cursor - 1);
+            cursor--;
+            if (cursor > 0) {
+                expression.insert(cursor, op);
+                cursor++;
             }
+            updateDisplay(cursor);
         } else {
-            expression.append(op);
+            expression.insert(cursor, op);
+            updateDisplay(cursor + 1);
         }
-        updateDisplay();
     }
 
     private void appendPercent() {
         justEvaluated = false;
-        if (expression.length() == 0) return;
-        char last = lastChar();
-        if (Character.isDigit(last) || last == ')') {
-            expression.append('%');
-            updateDisplay();
+        int cursor = getCursor();
+        if (cursor == 0) return;
+        char prev = expression.charAt(cursor - 1);
+        if (Character.isDigit(prev) || prev == ')') {
+            expression.insert(cursor, '%');
+            updateDisplay(cursor + 1);
         }
     }
 
     private void appendParen() {
-        if (justEvaluated) {
+        if (justEvaluated && getCursor() == expression.length()) {
             expression.setLength(0);
-            justEvaluated = false;
         }
+        justEvaluated = false;
+        int cursor = getCursor();
         int open = 0;
-        for (int i = 0; i < expression.length(); i++) {
+        for (int i = 0; i < cursor; i++) {
             char c = expression.charAt(i);
             if (c == '(') open++;
             else if (c == ')') open--;
         }
-        if (expression.length() == 0 || isOperator(lastChar()) || lastChar() == '(') {
-            expression.append('(');
-        } else if (open > 0 && (Character.isDigit(lastChar()) || lastChar() == ')' || lastChar() == '%')) {
-            expression.append(')');
+        char prev = cursor > 0 ? expression.charAt(cursor - 1) : '\0';
+        char paren;
+        if (cursor == 0 || isOperator(prev) || prev == '(') {
+            paren = '(';
+        } else if (open > 0 && (Character.isDigit(prev) || prev == ')' || prev == '%')) {
+            paren = ')';
         } else {
-            expression.append('(');
+            paren = '(';
         }
-        updateDisplay();
+        expression.insert(cursor, paren);
+        updateDisplay(cursor + 1);
+    }
+
+    private void deleteAtCursor() {
+        if (justEvaluated && getCursor() == expression.length()) {
+            expression.setLength(0);
+            justEvaluated = false;
+            updateDisplay(0);
+            return;
+        }
+        justEvaluated = false;
+        int cursor = getCursor();
+        if (cursor > 0) {
+            expression.deleteCharAt(cursor - 1);
+            updateDisplay(cursor - 1);
+        }
     }
 
     private void evaluateFinal() {
@@ -294,30 +330,30 @@ public class MainActivity extends Activity {
             expression.setLength(0);
             expression.append(formatted);
             justEvaluated = true;
-            tvExpression.setText(formatted);
+            etExpression.setText(formatted);
+            etExpression.setSelection(formatted.length());
             tvPreview.setText("");
-            scrollExpressionToEnd();
         } catch (RuntimeException e) {
             tvPreview.setText(R.string.error_text);
         }
     }
 
-    private void updateDisplay() {
+    private void updateDisplay(int targetCursor) {
         if (expression.length() == 0) {
-            tvExpression.setText("0");
-            tvExpression.setTextSize(TypedValue.COMPLEX_UNIT_SP, 48);
+            etExpression.setText("");
+            etExpression.setTextSize(TypedValue.COMPLEX_UNIT_SP, 48);
+            etExpression.setSelection(0);
             tvPreview.setText("");
             return;
         }
 
         String text = expression.toString();
-        tvExpression.setText(text);
-
         int len = text.length();
         float size = len <= 10 ? 48 : len <= 14 ? 38 : len <= 18 ? 32 : 28;
-        tvExpression.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
-
-        scrollExpressionToEnd();
+        etExpression.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
+        etExpression.setText(text);
+        int clamped = Math.max(0, Math.min(text.length(), targetCursor));
+        etExpression.setSelection(clamped);
 
         if (justEvaluated) {
             tvPreview.setText("");
@@ -345,7 +381,7 @@ public class MainActivity extends Activity {
                     LinearLayout.LayoutParams.WRAP_CONTENT
             ));
             row.setGravity(Gravity.END);
-            row.setPadding(dp(4), dp(7), dp(4), dp(7));
+            row.setPadding(dp(4), dp(6), dp(4), dp(6));
             row.setText(entry.expression + " = " + entry.result);
             row.setTextColor(getColor(R.color.oled_dim));
             row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
@@ -372,16 +408,18 @@ public class MainActivity extends Activity {
             expression.setLength(0);
             expression.append(result);
             justEvaluated = false;
-        } else {
-            char last = lastChar();
-            if (isOperator(last) || last == '(') {
-                expression.append(result);
-            } else {
-                expression.setLength(0);
-                expression.append(result);
-            }
+            updateDisplay(result.length());
+            return;
         }
-        updateDisplay();
+        int cursor = getCursor();
+        if (cursor > 0 && (isOperator(expression.charAt(cursor - 1)) || expression.charAt(cursor - 1) == '(')) {
+            expression.insert(cursor, result);
+            updateDisplay(cursor + result.length());
+        } else {
+            expression.setLength(0);
+            expression.append(result);
+            updateDisplay(result.length());
+        }
     }
 
     private String autoCloseParens(String raw) {
@@ -399,18 +437,6 @@ public class MainActivity extends Activity {
         return sb.toString();
     }
 
-    private void scrollExpressionToEnd() {
-        expressionScroll.post(() -> expressionScroll.fullScroll(View.FOCUS_RIGHT));
-    }
-
-    private char lastChar() {
-        return expression.charAt(expression.length() - 1);
-    }
-
-    private boolean isOperator(char c) {
-        return c == '+' || c == '−' || c == '×' || c == '÷';
-    }
-
     private void copyToClipboard(String text) {
         ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         if (clipboard == null) return;
@@ -425,5 +451,9 @@ public class MainActivity extends Activity {
     private int dp(int value) {
         return Math.round(TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP, value, getResources().getDisplayMetrics()));
+    }
+
+    private boolean isOperator(char c) {
+        return c == '+' || c == '−' || c == '×' || c == '÷';
     }
 }

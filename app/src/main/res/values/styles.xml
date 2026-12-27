@@ -14,11 +14,11 @@
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">match_parent</item>
         <item name="android:layout_weight">1</item>
-        <item name="android:layout_margin">5dp</item>
+        <item name="android:layout_margin">3dp</item>
         <item name="android:background">@drawable/btn_key</item>
         <item name="android:gravity">center</item>
         <item name="android:textColor">@color/oled_white</item>
-        <item name="android:textSize">26sp</item>
+        <item name="android:textSize">32sp</item>
         <item name="android:fontFamily">sans-serif-light</item>
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
@@ -27,14 +27,14 @@
     </style>
 
     <style name="CalcButtonOp" parent="CalcButton">
-        <item name="android:textSize">28sp</item>
+        <item name="android:textSize">34sp</item>
         <item name="android:fontFamily">sans-serif</item>
     </style>
 
     <style name="CalcButtonEquals" parent="CalcButton">
         <item name="android:background">@drawable/btn_equals</item>
         <item name="android:textColor">@color/oled_black</item>
-        <item name="android:textSize">30sp</item>
+        <item name="android:textSize">36sp</item>
         <item name="android:fontFamily">sans-serif</item>
     </style>
 </resources>
