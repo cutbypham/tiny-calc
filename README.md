@@ -6,7 +6,8 @@ A tiny, zero-dependency, pure black-and-white OLED calculator for Android with p
 
 - Pure `#000000` OLED black and `#FFFFFF` white UI
 - Always-visible scrollable history right above the current expression
-- Tap any history item to reuse its result, or tap `CLEAR` to wipe history
+- Tap any history item to reuse its result, long-press to copy it, or tap `CLEAR` to wipe history
+- Tap the expression or live preview to copy it straight to the clipboard
 - Live result preview as you type
 - Accurate decimal arithmetic (`BigDecimal` — no floating-point `0.1 + 0.2` glitches)
 - Basic operations only: `+`, `−`, `×`, `÷`, `%`, `( )`, backspace, clear

@@ -1,6 +1,9 @@
 package com.cutbypham.tinycalc;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.TypedValue;
@@ -13,6 +16,7 @@ import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -148,6 +152,33 @@ public class MainActivity extends Activity {
             history.clear();
             historyStore.clear();
             renderHistory();
+        });
+
+        // One-tap copy for the active display (result or expression) and live preview
+        tvExpression.setOnClickListener(v -> {
+            String text = tvExpression.getText().toString();
+            if (!text.isEmpty() && !text.equals("0")) {
+                haptic(v);
+                copyToClipboard(text);
+            }
+        });
+        tvExpression.setLongClickable(true);
+        tvExpression.setOnLongClickListener(v -> {
+            String text = tvExpression.getText().toString();
+            if (!text.isEmpty()) {
+                haptic(v);
+                copyToClipboard(text);
+                return true;
+            }
+            return false;
+        });
+
+        tvPreview.setOnClickListener(v -> {
+            String text = tvPreview.getText().toString();
+            if (!text.isEmpty() && !text.equals(getString(R.string.error_text))) {
+                haptic(v);
+                copyToClipboard(text);
+            }
         });
     }
 
@@ -324,6 +355,11 @@ public class MainActivity extends Activity {
                 haptic(v);
                 reuseResult(entry.result);
             });
+            row.setOnLongClickListener(v -> {
+                haptic(v);
+                copyToClipboard(entry.result);
+                return true;
+            });
             historyContainer.addView(row);
         }
 
@@ -372,6 +408,13 @@ public class MainActivity extends Activity {
 
     private boolean isOperator(char c) {
         return c == '+' || c == '−' || c == '×' || c == '÷';
+    }
+
+    private void copyToClipboard(String text) {
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard == null) return;
+        clipboard.setPrimaryClip(ClipData.newPlainText("Tiny Calc", text));
+        Toast.makeText(this, "Copied: " + text, Toast.LENGTH_SHORT).show();
     }
 
     private void haptic(View v) {
