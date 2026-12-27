@@ -437,7 +437,7 @@ public class MainActivity extends Activity {
             historyContainer.addView(row);
         }
 
-        historyScroll.post(() -> historyScroll.fullScroll(View.FOCUS_DOWN));
+        historyScroll.post(() -> historyScroll.scrollTo(0, historyContainer.getHeight()));
     }
 
     private void reuseResult(String result) {
