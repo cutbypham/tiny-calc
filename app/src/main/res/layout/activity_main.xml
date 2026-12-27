@@ -102,7 +102,8 @@
         android:textColor="@color/oled_white"
         android:textSize="64sp"
         android:textCursorDrawable="@drawable/cursor_white"
-        android:fontFamily="sans-serif-light"
+        android:fontFamily="sans-serif"
+        android:fontFeatureSettings="tnum"
         android:cursorVisible="true"
         android:focusable="true"
         android:focusableInTouchMode="true"
@@ -125,7 +126,8 @@
         android:text=""
         android:textColor="@color/oled_dim"
         android:textSize="28sp"
-        android:fontFamily="sans-serif-light" />
+        android:fontFamily="sans-serif"
+        android:fontFeatureSettings="tnum" />
 
     <!-- 4x5 OLED keypad -->
     <LinearLayout

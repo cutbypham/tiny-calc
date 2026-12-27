@@ -19,7 +19,7 @@
         <item name="android:gravity">center</item>
         <item name="android:textColor">@color/oled_white</item>
         <item name="android:textSize">36sp</item>
-        <item name="android:fontFamily">sans-serif-light</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
         <item name="android:stateListAnimator">@null</item>
@@ -28,13 +28,13 @@
 
     <style name="CalcButtonOp" parent="CalcButton">
         <item name="android:textSize">36sp</item>
-        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
     <style name="CalcButtonEquals" parent="CalcButton">
         <item name="android:background">@drawable/btn_equals</item>
         <item name="android:textColor">@color/oled_black</item>
         <item name="android:textSize">38sp</item>
-        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 </resources>
