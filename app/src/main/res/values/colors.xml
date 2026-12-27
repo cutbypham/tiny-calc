@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="oled_black">#000000</color>
+    <color name="oled_white">#FFFFFF</color>
+    <color name="oled_dim">#8E8E8E</color>
+    <color name="oled_divider">#1F1F1F</color>
+    <color name="oled_ripple">#2E2E2E</color>
+    <color name="oled_ripple_on_white">#CCCCCC</color>
+</resources>
