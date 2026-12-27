@@ -4,7 +4,31 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+
+    <!-- Top-left: + -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M34,42h40v7h-40zM34,59h40v7h-40z" />
+        android:pathData="M34.5,39.7h14v3.6h-14zM39.7,34.5h3.6v14h-3.6z" />
+
+    <!-- Top-right: − -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M59.5,39.7h14v3.6h-14z" />
+
+    <!-- Bottom-left: × -->
+    <group
+        android:pivotX="41.5"
+        android:pivotY="66.5"
+        android:rotation="45">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M34.5,64.7h14v3.6h-14zM39.7,59.5h3.6v14h-3.6z" />
+    </group>
+
+    <!-- Bottom-right: solid white rounded square with = cutout (evenOdd works for monochrome too) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M60.5,56h12a4.5,4.5 0,0 1,4.5 4.5v12a4.5,4.5 0,0 1,-4.5 4.5h-12a4.5,4.5 0,0 1,-4.5 -4.5v-12a4.5,4.5 0,0 1,4.5 -4.5zM60.5,61.8v3.1h12v-3.1zM60.5,68.1v3.1h12v-3.1z" />
+
 </vector>
