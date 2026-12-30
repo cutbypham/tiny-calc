@@ -2,6 +2,8 @@
 
 A tiny, zero-dependency, pure black-and-white OLED calculator for Android with persistent calculation history.
 
+> **23.25 KB.** Smaller than a photo of a receipt. #1 class tiny Android calculator.
+
 <p align="center">
   <img src="docs/screenshot.png" width="240" alt="tiny-calc app screenshot" />
 </p>
